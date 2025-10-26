@@ -1,0 +1,90 @@
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import './App.css'; // Assuming you have a basic App.css for styling
+
+// Define the API URL
+const API_URL = 'http://localhost:5000/api/products';
+
+function App() {
+    const [products, setProducts] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    // useEffect runs once after the initial render to fetch data
+    useEffect(() => {
+        const fetchProducts = async () => {
+            try {
+                // Set loading to true before the request starts
+                setLoading(true);
+                setError(null);
+
+                // 1. Make the GET request using Axios
+                const response = await axios.get(API_URL);
+                
+                // 2. Update state with fetched data
+                setProducts(response.data);
+                
+            } catch (err) {
+                // 3. Handle errors
+                console.error("Error fetching data:", err);
+                // Provide a user-friendly error message
+                setError("Failed to fetch products. Check if the Express API is running on port 5000.");
+            } finally {
+                // 4. Set loading to false once the operation is complete (success or failure)
+                setLoading(false);
+            }
+        };
+
+        fetchProducts();
+    }, []); // Empty dependency array [] ensures this runs only once on component mount
+
+    // --- Conditional Rendering for States ---
+
+    if (loading) {
+        return (
+            <div className="App">
+                <h2>Connecting React to Express</h2>
+                <div className="loading-message">Loading products... ⏳</div>
+            </div>
+        );
+    }
+
+    if (error) {
+        return (
+            <div className="App">
+                <h2>Connecting React to Express</h2>
+                <div className="error-message">Error: {error} ❌</div>
+            </div>
+        );
+    }
+
+    if (products.length === 0) {
+        return (
+            <div className="App">
+                <h2>Connecting React to Express</h2>
+                <div className="empty-message">No products found.</div>
+            </div>
+        );
+    }
+
+    // --- Display Product List ---
+
+    return (
+        <div className="App">
+            <h1>React Frontend Connected to Express API</h1>
+            <div className="product-container">
+                <h2>🛍️ Product Catalog</h2>
+                <ul className="product-list">
+                    {products.map(product => (
+                        <li key={product.id} className="product-item">
+                            <span className="product-name">{product.name}</span>
+                            <span className="product-price">${product.price.toFixed(2)}</span>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        </div>
+    );
+}
+
+export default App;
